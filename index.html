@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Arda'nın Günü</title>
+  <style>
+    :root{--ink:#26342f;--cream:#f7efda;--coral:#df7563;--green:#6d8977;--blue:#62a9c9}
+    *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:#b9c8b4}
+    #game{position:relative;width:100%;height:100%;min-height:520px;background:#e9dfbd;overflow:hidden;touch-action:none}
+    .room{position:absolute;left:0;top:0;width:100%;height:100%;transition:opacity .35s,filter .35s}
+    .room.hidden{opacity:0;pointer-events:none;filter:blur(8px)}
+    .wall{position:absolute;inset:0 0 31% 0;background:linear-gradient(135deg,#f1e5c6 0 75%,#e6d8af 75%)}
+    .floor{position:absolute;left:-5%;right:-5%;bottom:-4%;height:36%;background:repeating-linear-gradient(90deg,#b58a5c 0 76px,#a97d51 77px 79px);border-top:8px solid #dacb9d;transform:perspective(500px) rotateX(4deg);transform-origin:bottom}
+    .frame{position:absolute;width:150px;height:105px;border:10px solid #6d5037;background:linear-gradient(145deg,#87a5a0,#d1ba78);box-shadow:0 7px 10px #0002}.frame:before{content:"";position:absolute;inset:12px;border:3px solid #e9d79e}.frame.one{left:7%;top:11%}.frame.two{right:8%;top:8%;width:125px;height:125px}
+    .window{position:absolute;left:43%;top:7%;width:180px;height:170px;border:12px solid #f8edcf;background:linear-gradient(#91bfd1 0 55%,#8ea77c 55%);box-shadow:0 8px 15px #0001}.window:before,.window:after{content:"";position:absolute;background:#f8edcf}.window:before{width:8px;height:100%;left:50%}.window:after{height:8px;width:100%;top:48%}
+    .rug{position:absolute;left:35%;bottom:8%;width:34%;height:19%;border-radius:50%;background:repeating-radial-gradient(ellipse,#b86d63 0 18px,#d9b58e 19px 32px);box-shadow:0 12px 20px #0002}
+    .sofa{position:absolute;left:7%;bottom:20%;width:29%;height:21%;border-radius:20px 20px 8px 8px;background:#7d9a80;border:7px solid #617961;box-shadow:0 10px 12px #0002}.sofa:before{content:"";position:absolute;left:-10%;bottom:-18%;width:120%;height:30%;background:#6e8871;border-radius:8px}.cushion{position:absolute;width:29%;height:58%;top:-12%;border-radius:12px;background:#e7d69e}.cushion.a{left:8%;transform:rotate(-4deg)}.cushion.b{right:8%;transform:rotate(5deg);background:#d88977}
+    .shelf{position:absolute;right:9%;bottom:25%;width:21%;height:12%;border:8px solid #80613e;border-radius:4px}.book{position:absolute;bottom:100%;width:14px;height:55px}.book:nth-child(1){left:12%;background:#c47b67}.book:nth-child(2){left:22%;height:68px;background:#d9c56f}.book:nth-child(3){left:32%;height:60px;background:#718e83}.book:nth-child(4){left:42%;height:72px;background:#b36b78}.plant{position:absolute;right:4%;bottom:9%;width:90px;height:150px}.pot{position:absolute;bottom:0;width:70px;height:52px;left:10px;background:#b66d50;border-radius:8px 8px 18px 18px}.leaf{position:absolute;bottom:45px;left:43px;width:30px;height:75px;border-radius:100% 0 100% 0;background:#55785c;transform-origin:bottom}.leaf.l1{transform:rotate(-48deg)}.leaf.l2{transform:rotate(-15deg);background:#648860}.leaf.l3{transform:rotate(22deg);height:80px}.leaf.l4{transform:rotate(55deg);height:68px}
+    .person{position:absolute;width:78px;height:150px;cursor:pointer;transition:transform .15s}.person:hover{transform:translateY(-3px)}
+    .head{position:absolute;left:22px;top:8px;width:42px;height:48px;border-radius:48% 48% 44% 44%;background:#c98f67;border:3px solid #694a38}.hair{position:absolute;left:-2px;top:-10px;width:46px;height:25px;border-radius:30px 30px 8px 8px;background:#3d2d25}.body{position:absolute;left:10px;top:52px;width:62px;height:75px;border-radius:18px 18px 8px 8px}.leg{position:absolute;bottom:-18px;width:20px;height:42px;background:#4a5960}.leg.a{left:15px}.leg.b{right:15px}.shoe{position:absolute;bottom:-24px;width:24px;height:10px;border-radius:10px 10px 3px 3px;background:#3b342f}.shoe.a{left:8px}.shoe.b{right:8px}
+    #arda{left:56%;bottom:20%;z-index:5}.arda-hair{width:50px;height:28px;clip-path:polygon(0 45%,12% 5%,32% 24%,49% 0,70% 22%,100% 8%,92% 70%,8% 75%)}.arda-body{background:#668ba1}.name-tag{position:absolute;top:-35px;left:-5px;width:90px;text-align:center;font:bold 13px Arial;color:#fff;background:#26342fd9;border-radius:12px;padding:5px 8px;opacity:0;transition:.2s}.person:hover .name-tag{opacity:1}
+    #cat{left:30%;bottom:12%;width:96px;height:62px;z-index:7}.cat-body{position:absolute;width:72px;height:42px;left:13px;bottom:2px;border-radius:55% 50% 45% 45%;background:#f4f1e8}.cat-head{position:absolute;right:-4px;top:-8px;width:42px;height:38px;border-radius:50%;background:#f4f1e8}.ear{position:absolute;top:-10px;width:16px;height:17px;background:#f4f1e8;clip-path:polygon(50% 0,100% 100%,0 100%)}.ear.a{left:3px}.ear.b{right:3px}.cat-eye{position:absolute;top:12px;width:7px;height:8px;border-radius:50%;background:#65a5c7}.cat-eye.a{left:8px}.cat-eye.b{right:8px}.tail{position:absolute;left:-16px;bottom:15px;width:43px;height:20px;border:8px solid #f4f1e8;border-right:0;border-bottom:0;border-radius:30px 0 0}
+    #boncuk{left:72%;bottom:37%;width:70px;height:90px;z-index:6;cursor:pointer}.cage{position:absolute;inset:0;border:4px solid #5d4c3b;border-radius:8px 8px 20px 20px;background:repeating-linear-gradient(90deg,transparent 0 9px,#5d4c3b70 10px 12px)}.cage:after{content:"";position:absolute;width:32px;height:12px;border:4px solid #5d4c3b;border-bottom:0;border-radius:20px 20px 0 0;left:15px;top:-14px}.bird{position:absolute;left:20px;top:32px;width:30px;height:38px;border-radius:54% 48% 55% 55%;background:#58a4c8}.wing{position:absolute;left:4px;top:12px;width:19px;height:24px;border-radius:50%;background:#75b9d2}.bird-eye{position:absolute;right:3px;top:7px;width:5px;height:5px;border-radius:50%;background:#17202a}.beak{position:absolute;right:-5px;top:14px;width:7px;height:6px;background:#d6bd54;clip-path:polygon(0 0,100 50%,0 100%)}
+    #kitchen{z-index:0}.counter{position:absolute;left:0;right:0;bottom:20%;height:16%;background:#d8c18d;border-top:9px solid #f4e3b6}.cabinet{position:absolute;bottom:0;width:19%;height:90%;border:3px solid #9c8058;background:#b89b69}.cabinet.c1{left:4%}.cabinet.c2{left:23%}.cabinet.c3{right:5%}.sink{position:absolute;left:46%;bottom:10%;width:19%;height:50%;border-radius:8px;background:#777f7e}.table{position:absolute;left:38%;bottom:9%;width:38%;height:13%;background:#9b754d;border-radius:50%;box-shadow:0 8px 10px #0003}.mother,.father{bottom:16%;z-index:4}.mother{left:43%}.father{left:56%}.mother .body{background:#c77b70}.father .body{background:#718a74}.cups{position:absolute;left:32%;bottom:50%;width:19px;height:24px;border-radius:4px 4px 8px 8px;background:#eee4c7}
+    .hud{position:absolute;z-index:30;left:20px;right:20px;top:18px;display:flex;justify-content:space-between;pointer-events:none}.brand{background:#26342f;color:#f7efda;border-radius:18px;padding:9px 14px;font:bold 16px Arial;box-shadow:0 5px 12px #0002}.day{background:#f7efdadb;border:2px solid #26342f22;border-radius:18px;padding:8px 12px;font:bold 13px Arial}
+    .nav{position:absolute;z-index:40;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px}.nav button{border:0;border-radius:22px;background:#26342fe8;color:white;padding:12px 16px;font:bold 14px Arial;cursor:pointer;box-shadow:0 5px 14px #0003}.nav button.active{background:#df7563}
+    .actions{position:absolute;z-index:35;right:18px;bottom:74px;display:flex;flex-direction:column;gap:8px}.action{width:58px;height:58px;border:3px solid #26342f22;border-radius:50%;background:#f8efd5e8;font-size:24px;cursor:pointer;box-shadow:0 5px 12px #0002}.action:active{transform:scale(.94)}
+    #dialogue{position:absolute;z-index:50;left:50%;bottom:84px;transform:translate(-50%,120%);width:min(680px,calc(100% - 28px));height:230px;border-radius:20px;background:#fffaf0f5;border:3px solid #26342f25;box-shadow:0 18px 50px #0003;padding:15px 18px;transition:.28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}.dialogue-open{transform:translate(-50%,0)!important}.chat-head{display:flex;align-items:center;gap:10px;font:bold 15px Arial}.chat-avatar{width:38px;height:38px;border-radius:50%;background:#668ba1;display:grid;place-items:center;color:white}.chat-log{flex:1;overflow:auto;padding:9px 2px;font:14px/1.35 Arial}.message{margin:5px 0;padding:8px 10px;border-radius:12px;max-width:85%;clear:both}.arda-msg{background:#dde8e6}.user-msg{background:#f4d8c9;float:right}.chat-form{display:flex;gap:7px}.chat-form input{flex:1;border:1px solid #c9bda2;border-radius:15px;padding:10px 12px;font:14px Arial;outline:none}.chat-form button{border:0;border-radius:15px;background:#26342f;color:white;padding:0 14px;font:bold 13px Arial}.close-chat{margin-left:auto;border:0;background:none;font-size:20px;cursor:pointer}
+    #toast{position:absolute;z-index:60;left:50%;top:75px;transform:translate(-50%,-30px);background:#26342ff0;color:white;border-radius:20px;padding:10px 15px;font:bold 13px Arial;opacity:0;transition:.25s}.toast-show{opacity:1;transform:translate(-50%,0)!important}
+    #tasks{position:absolute;z-index:31;right:18px;top:62px;width:190px;border-radius:14px;background:#fffaf0df;border:2px solid #26342f20;padding:10px;font:13px Arial}.task{padding:4px 0}.task.done{text-decoration:line-through;color:#758178}.task.done:before{content:"✓  "}.task:not(.done):before{content:"○  "}
+    #intro{position:absolute;z-index:100;inset:0;background:#e7dbc1df;display:grid;place-items:center;text-align:center;transition:.5s}.intro-card{width:min(430px,calc(100% - 35px));padding:38px 28px;border:3px solid #26342f20;border-radius:28px;background:#fffaf0;box-shadow:0 20px 60px #0002}.intro-card h1{font-size:44px;margin:0 0 8px}.intro-card p{line-height:1.6}.intro-card button{border:0;border-radius:18px;background:#df7563;color:white;padding:13px 22px;font:bold 15px Arial;cursor:pointer}
+    @media(max-width:700px){.frame.one{left:3%;width:100px}.frame.two{display:none}.window{left:38%;width:140px;height:140px}.sofa{left:-2%;width:42%}.rug{left:34%;width:42%}.shelf{right:4%;width:26%}#arda{left:47%}.name-tag{display:none}#tasks{right:8px;top:auto;bottom:74px;width:155px}#boncuk{right:5%;left:auto}.hud{left:8px;right:8px}.nav{bottom:10px}.actions{right:8px;bottom:62px}.action{width:50px;height:50px}.brand{font-size:14px}.mother{left:35%}.father{left:53%}}
+  </style>
+</head>
+<body>
+<div id="game">
+  <div id="living" class="room">
+    <div class="wall"></div><div class="floor"></div><div class="frame one"></div><div class="frame two"></div><div class="window"></div>
+    <div class="sofa"><div class="cushion a"></div><div class="cushion b"></div></div><div class="rug"></div>
+    <div class="shelf"><i class="book"></i><i class="book"></i><i class="book"></i><i class="book"></i></div>
+    <div class="plant"><i class="leaf l1"></i><i class="leaf l2"></i><i class="leaf l3"></i><i class="leaf l4"></i><i class="pot"></i></div>
+    <div id="arda" class="person" data-action="chat"><div class="name-tag">Arda</div><div class="head"><div class="hair arda-hair"></div></div><div class="body arda-body"><div class="leg a"></div><div class="leg b"></div><div class="shoe a"></div><div class="shoe b"></div></div></div>
+    <div id="boncuk" data-action="bird"><div class="cage"></div><div class="bird"><div class="wing"></div><div class="bird-eye"></div><div class="beak"></div></div></div>
+    <div id="cat" data-action="cat"><div class="tail"></div><div class="cat-body"></div><div class="cat-head"><i class="ear a"></i><i class="ear b"></i><i class="cat-eye a"></i><i class="cat-eye b"></i></div></div>
+  </div>
+  <div id="kitchen" class="room hidden">
+    <div class="wall"></div><div class="floor"></div>
+    <div class="counter"><div class="cabinet c1"></div><div class="cabinet c2"></div><div class="sink"></div><div class="cabinet c3"></div></div><div class="table"><div class="cups"></div></div>
+    <div class="person mother"><div class="head"><div class="hair"></div></div><div class="body"><div class="leg a"></div><div class="leg b"></div></div></div>
+    <div class="person father"><div class="head"><div class="hair"></div></div><div class="body"><div class="leg a"></div><div class="leg b"></div></div></div>
+  </div>
+  <div class="hud"><div class="brand">Arda'nın Günü</div><div class="day">BÖLÜM 1 · SABAHLAR</div></div>
+  <div id="tasks"><b>Bugün</b><div class="task" id="task-chat">Arda'yla sohbet et</div><div class="task" id="task-bird">Boncuk'u selamla</div><div class="task" id="task-cat">Tekir'i sev</div><div class="task" id="task-tea">Çayı hazırla</div></div>
+  <div class="actions"><button class="action" id="chatBtn" title="Arda ile konuş">💬</button><button class="action" id="teaBtn" title="Çay hazırla">☕</button></div>
+  <nav class="nav"><button id="livingBtn" class="active">Salon</button><button id="kitchenBtn">Mutfak</button></nav>
+  <div id="dialogue"><div class="chat-head"><div class="chat-avatar">A</div><span>Arda</span><button class="close-chat" id="closeChat">×</button></div><div class="chat-log" id="chatLog"><div class="message arda-msg">Günaydın! Evde keyifli bir sabah. Ne hakkında konuşmak istersin?</div></div><form class="chat-form" id="chatForm"><input id="chatInput" autocomplete="off" placeholder="Arda'ya bir şey yaz..." /><button>Gönder</button></form></div>
+  <div id="toast"></div>
+  <div id="intro"><div class="intro-card"><h1>Arda'nın Günü</h1><p>Ordinary bir evde, küçük bir sabah.<br/>Arda'yla konuş, Boncuk'u sev, kediyi dinle.</p><button id="startBtn">Güne Başla</button></div></div>
+</div>
+<script>
+const living=document.getElementById('living'),kitchen=document.getElementById('kitchen');
+let done={chat:false,bird:false,cat:false,tea:false};
+function room(name){living.classList.toggle('hidden',name!==living);kitchen.classList.toggle('hidden',name!==kitchen);document.getElementById('livingBtn').classList.toggle('active',name==='living');document.getElementById('kitchenBtn').classList.toggle('active',name==='kitchen')}
+livingBtn.onclick=()=>room('living');kitchenBtn.onclick=()=>room('kitchen');
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('toast-show');clearTimeout(el.hide);el.hide=setTimeout(()=>el.classList.remove('toast-show'),2200)}
+function complete(key){if(done[key])return;done[key]=true;document.getElementByById('task-'+key).classList.add('done');if(Object.values(done).every(Boolean))toast('Günün küçük görevleri tamamlandı ✨')}
+function openChat(){document.getElementById('dialogue').classList.add('dialogue-open');document.getElementById('chatInput').focus();complete('chat')}
+function closeChat(){document.getElementById('dialogue').classList.remove('dialogue-open')}
+chatBtn.onclick=openChat;closeChat.onclick=closeChat;document.getElementById('arda').onclick=openChat;
+document.getElementById('boncuk').onclick=()=>{complete('bird');toast('Boncuk: Ciiiit! (Onu incelemeye başladın.)')};
+document.getElementById('cat').onclick=()=>{complete('cat');toast('Beyaz kedinin mırıltısı…')};
+teaBtn.onclick=()=>{room('kitchen');complete('tea');toast('Çay demledi. Annenle babanla içebilirsin.')};
+document.getElementById('startBtn').onclick=()=>{document.getElementById('intro').style.opacity='0';setTimeout(()=>document.getElementById('intro').style.display='none',500);toast('Salon arandığın her yere yakın.')};
+const replies=[
+ {k:/(m(ü|u)z|muz|konu|chat|sohbet)/i,a:'Bu yumuşak ve güncel sohbetin iyi bir kısmı. Beni dinliyorsan, ne hissediyorsan anlatabilirsin.'},
+ {k:/(ara|arda)/i,a:'Ben Arda’yım. Evimdeki sakin sabahları severim.'},
+ {k:/(boncuk|kuş|bird|budgie)/i,a:'Boncuk mavisiyle bugünün en neşeli parçası. Uykusundan yeni kalkmış olmalı.'},
+ {k:/(cat|kedi|tekir)/i,a:'Beyaz kedimiz mavi gözlü. Şu anda en fazla uyumayı planlıyor.'},
+ {k:/(çay|tea|kahve|coffee)/i,a:'Türk kahvaltısının olmazsa olmazı çaydır. Mutfaktayız, demliyorsun!'},
+ {k:/(nasıl|naber|günaydın|merhaba|hello|selam)/i,a:'Günaydın! Bugün iyi gidiyor. Evde biraz oyunculuk, biraz sohbet var.'},
+ {k:/(üzgün|kötü|sıkıntı|yorgun)/i,a:'Geçici olsa da duyguların önemli. Biraz otur, su iç ve kendine nazik davran.'}
+];
+chatForm.onsubmit=e=>{e.preventDefault();const input=document.getElementById('chatInput'),text=input.value.trim();if(!text)return;const log=document.getElementById('chatLog');log.insertAdjacentHTML('beforeend','<div class="message user-msg"></div>');log.lastElementChild.textContent=text;input.value='';setTimeout(()=>{let answer='İlginç. Bana biraz daha anlat, merak ediyorum.';for(const r of replies)if(r.k.test(text)){answer=r.a;break}log.insertAdjacentHTML('beforeend','<div class="message arda-msg"></div>');log.lastElementChild.textContent=answer;log.scrollTop=log.scrollHeight},350)};
+room('living');
+</script>
+</body>
+</html>
