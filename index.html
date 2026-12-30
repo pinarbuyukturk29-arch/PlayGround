@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Lova Cai — Heart Catch</title>
+  <style>
+    :root { --ink:#fff7fb; --pink:#ff4d8d; --coral:#ff8f70; --cream:#fff3df; }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; }
+    body {
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+      color:var(--ink); background:#160b25;
+      touch-action:none; user-select:none;
+    }
+    canvas { position:absolute; inset:0; width:100%; height:100%; }
+    .shell { position:absolute; inset:0; pointer-events:none; }
+    header {
+      position:absolute; z-index:3; top:max(18px,env(safe-area-inset-top)); left:clamp(16px,4vw,52px); right:clamp(16px,4vw,52px);
+      display:flex; justify-content:space-between; align-items:flex-start;
+    }
+    .brand { display:flex; align-items:center; gap:12px; filter:drop-shadow(0 4px 12px #26073066); }
+    .mark { width:46px; height:46px; display:grid; place-items:center; border-radius:15px; transform:rotate(-7deg); background:linear-gradient(135deg,#ff8dc1,#ff4d78); border:1px solid #ffd1df99; box-shadow:inset 0 2px 8px #fff8,0 8px 20px #41103266; }
+    .mark svg { width:26px; filter:drop-shadow(0 2px 2px #8d1747); }
+    .brand h1 { margin:0; font-size:clamp(20px,3vw,32px); letter-spacing:.04em; line-height:.9; }
+    .brand span { display:block; margin-top:7px; font-size:10px; letter-spacing:.28em; opacity:.75; }
+    .stats { display:flex; gap:8px; }
+    .pill { min-width:92px; padding:9px 12px 8px; text-align:center; border:1px solid #ffffff22; border-radius:16px; background:#ffffff12; backdrop-filter:blur(10px); box-shadow:0 8px 24px #14051e55,inset 0 1px #ffffff18; }
+    .pill b { display:block; font-size:20px; line-height:1; }
+    .pill small { display:block; margin-top:5px; font-size:8px; letter-spacing:.22em; opacity:.72; }
+    #intro, #gameover {
+      position:absolute; z-index:5; left:50%; top:50%; transform:translate(-50%,-50%);
+      width:min(420px,calc(100% - 36px)); text-align:center; pointer-events:auto;
+    }
+    .card { border:1px solid #ffffff26; border-radius:28px; padding:28px 24px 22px; background:linear-gradient(145deg,#54255ccc,#28133fcc); backdrop-filter:blur(14px); box-shadow:0 30px 70px #09031199,inset 0 1px #ffffff20; }
+    .heart { width:82px; height:82px; margin:-72px auto 16px; display:grid; place-items:center; border-radius:50%; background:linear-gradient(145deg,#ff9ab8,#ec3d78); border:5px solid #ffdce8; box-shadow:0 14px 34px #ba235866,0 0 0 8px #ffffff10; }
+    .heart svg { width:48px; }
+    .card h2 { margin:0 0 8px; font-size:clamp(34px,7vw,54px); line-height:.95; letter-spacing:-.05em; }
+    .card p { max-width:310px; margin:12px auto 20px; color:#e9d5e3; font-size:14px; line-height:1.55; }
+    button { pointer-events:auto; border:0; cursor:pointer; color:#fff; font-family:inherit; font-weight:900; }
+    #start, #retry { width:100%; height:54px; border-radius:17px; background:linear-gradient(135deg,#ff759e,#f43d7c); box-shadow:0 12px 26px #d52a7066,inset 0 1px #fff8; letter-spacing:.12em; text-transform:uppercase; }
+    #start:active,#retry:active { transform:translateY(2px); }
+    .controls { margin-top:14px; display:flex; justify-content:center; gap:12px; color:#cbb4c6; font-size:10px; letter-spacing:.12em; }
+    .controls kbd { display:inline-grid; place-items:center; width:27px; height:27px; margin:0 3px; border:1px solid #ffffff33; border-radius:8px; background:#ffffff12; color:#fff; }
+    #gameover { display:none; }
+    #gameover .card { background:linear-gradient(145deg,#35205bcc,#1b102fcc); }
+    .hidden { display:none !important; }
+    @media (max-width:600px) {
+      header { top:max(10px,env(safe-area-inset-top)); }
+      .mark { width:38px;height:38px;border-radius:12px; }.mark svg{width:21px}
+      .brand span { display:none; }.stats { gap:5px; }.pill{min-width:70px;padding:8px 7px}.pill b{font-size:17px}
+      .card { padding:24px 18px 18px; }.heart{width:68px;height:68px;margin-top:-58px}.heart svg{width:40px}
+      .controls { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27S3 20 3 10.8C3 5.8 8.7 3 12.3 6.3L16 10l3.7-3.7C23.3 3 29 5.8 29 10.8 29 20 16 27 16 27Z" fill="#fff7fb"/></svg></div>
+        <div><h1>Lova Cai</h1><span>HEART CATCH</span></div>
+      </div>
+      <div class="stats"><div class="pill"><b id="score">0</b><small>SCORE</small></div><div class="pill"><b id="lives">♥♥♥</b><small>LIVES</small></div></div>
+    </header>
+  </div>
+  <section id="intro">
+    <div class="card">
+      <div class="heart"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27S3 20 3 10.8C3 5.8 8.7 3 12.3 6.3L16 10l3.7-3.7C23.3 3 29 5.8 29 10.8 29 20 16 27 16 27Z" fill="#fff7fb"/></svg></div>
+      <h2>Catch<br>the love.</h2>
+      <p>Move the basket, catch falling hearts, and dodge the little shadows.</p>
+      <button id="start">Start playing</button>
+      <div class="controls"><span><kbd>←</kbd><kbd>→</kbd> move</span><span><kbd>tap</kbd> drag</span></div>
+    </div>
+  </section>
+  <section id="gameover"><div class="card"><div class="heart"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27S3 20 3 10.8C3 5.8 8.7 3 12.3 6.3L16 10l3.7-3.7C23.3 3 29 5.8 29 10.8 29 20 16 27 16 27Z" fill="#fff7fb"/></svg></div><h2 id="finalTitle">Love lost</h2><p id="finalText">You caught 0 hearts.</p><button id="retry">Play again</button></div></section>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,dpr,playing=false,score=0,lives=3,last=0,spawn=0,objects=[],particles=[];
+const basket={x:0,y:0,w:116,h:46,target:0};
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);basket.y=H-(H<600?78:100);basket.w=Math.min(116,W*.26);basket.x=basket.x||W/2-basket.w/2;basket.target=basket.x+basket.w/2;}resize();addEventListener('resize',resize);
+function reset(){score=0;lives=3;objects=[];particles=[];basket.x=W/2-basket.w/2;basket.target=W/2;document.getElementById('score').textContent='0';document.getElementById('lives').textContent='♥♥♥';playing=true;document.getElementById('intro').classList.add('hidden');document.getElementById('gameover').style.display='none';last=performance.now();requestAnimationFrame(loop);}
+document.getElementById('start').onclick=reset;document.getElementById('retry').onclick=reset;
+function setTarget(clientX){basket.target=Math.max(basket.w/2,Math.min(W-basket.w/2,clientX));}
+addEventListener('pointermove',e=>{if(playing&&e.pointerType==='mouse'||playing&&e.buttons)setTarget(e.clientX)});
+addEventListener('pointerdown',e=>setTarget(e.clientX));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')basket.target-=70;if(e.key==='ArrowRight')basket.target+=70;if(e.key===' '&&!playing)reset();});
+function heart(x,y,r,color,alpha=1){ctx.save();ctx.translate(x,y);ctx.scale(r/20,r/20);ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-19,0,-15,-15,-7,-15);ctx.bezierCurveTo(-2,-15,0,-10,0,-7);ctx.bezierCurveTo(0,-10,2,-15,7,-15);ctx.bezierCurveTo(15,-15,19,0,0,7);ctx.fillStyle=color;ctx.fill();ctx.restore();}
+function burst(x,y,color,count=10){for(let i=0;i<count;i++){let a=Math.random()*Math.PI*2,s=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,r:2+Math.random()*4,color,life:1});}}
+function loop(now){if(!playing)return;let dt=Math.min((now-last)/16.67,2);last=now;spawn-=dt;
+ let level=1+Math.min(score/12,.8), rate=Math.max(22,52-score*.5);
+ if(spawn<=0){let bad=Math.random()<Math.min(.23+.008*score,.38);let r=bad?16:14+Math.random()*7;objects.push({x:r+Math.random*(W-r*2),y:-30,r,bad,vy:(2.1+Math.random*1.5)*level,rot:Math.random()*6});spawn=rate*(.55+Math.random*.8)}
+ basket.x+=(basket.target-basket.w/2-basket.x)*.18*dt;
+ ctx.clearRect(0,0,W,H);
+ // soft ambient sky
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#24143c');g.addColorStop(.55,'#3a1d50');g.addColorStop(1,'#7b3158');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ // glowing moon and horizon
+ ctx.save();ctx.globalAlpha=.65;let glow=ctx.createRadialGradient(W*.78,H*.16,5,W*.78,H*.16,95);glow.addColorStop(0,'#ffd9bd');glow.addColorStop(.45,'#f9a2b388');glow.addColorStop(1,'#f9a2b300');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(W*.78,H*.16,95,0,7);ctx.fill();ctx.restore();
+ ctx.fillStyle='#fbe3d8';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(W*.78,H*.16,31,0,7);ctx.fill();ctx.globalAlpha=1;
+ // far hills
+ ctx.fillStyle='#2a173f';ctx.beginPath();ctx.moveTo(0,H*.72);for(let x=0;x<=W;x+=80)ctx.quadraticCurveTo(x+40,H*.62-Math.sin(x*.02)*30,x+80,H*.72);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ ctx.fillStyle='#211435';ctx.beginPath();ctx.moveTo(0,H*.82);for(let x=0;x<=W;x+=70)ctx.quadraticCurveTo(x+35,H*.69-Math.cos(x*.03)*22,x+70,H*.82);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+ // stars
+ ctx.fillStyle='#ffc9d7';for(let i=0;i<35;i++){let x=(i*137.5)%W,y=(i*i*37.2)% (H*.58);ctx.globalAlpha=.25+.25*Math.sin(now*.002+i);ctx.beginPath();ctx.arc(x,y,i%3===0?1.4:.7,0,7);ctx.fill()}ctx.globalAlpha=1;
+ for(let o of objects){o.y+=o.vy*dt;o.rot+=.018*dt;if(o.bad){ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);ctx.fillStyle='#1d1332';ctx.strokeStyle='#8c628d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-o.r);ctx.lineTo(o.r*.9,-o.r*.55);ctx.lineTo(o.r*.75,o.r*.75);ctx.lineTo(0,o.r);ctx.lineTo(-o.r*.75,o.r*.75);ctx.lineTo(-o.r*.9,-o.r*.55);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#f1d5ed';ctx.beginPath();ctx.arc(-5,-2,2,0,7);ctx.arc(5,-2,2,0,7);ctx.fill();ctx.restore();}else heart(o.x,o.y,o.r,Math.random<.5?'#ff668f':'#ff91a9');}
+ // basket
+ ctx.save();ctx.translate(basket.x,basket.y);ctx.fillStyle='#f0b078';ctx.strokeStyle='#ffdcb1';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-basket.w*.45,0);ctx.quadraticCurveTo(0,18,basket.w*.45,0);ctx.lineTo(basket.w*.38,37);ctx.quadraticCurveTo(0,50,-basket.w*.38,37);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#9e5a55';ctx.lineWidth=2;for(let i=-1;i<=1;i+=.5){ctx.beginPath();ctx.moveTo(i*basket.w*.12,5);ctx.lineTo(i*basket.w*.12,39);ctx.stroke()}ctx.restore();
+ // particles
+ for(let p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.08*dt;p.life-=.025*dt;ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0);
+ // collisions
+ for(let i=objects.length-1;i>=0;i--){let o=objects[i];if(o.y+o.r>=basket.y-4&&o.y-o.r<basket.y+38&&o.x>basket.x-basket.w*.45&&o.x<basket.x+basket.w*.45){if(o.bad){lives--;document.getElementById('lives').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);burst(o.x,o.y,'#b795b5',14);}else{score++;document.getElementById('score').textContent=score;burst(o.x,o.y,'#ff91b1',12);}objects.splice(i,1);if(lives<=0){playing=false;document.getElementById('finalText').textContent=`You caught ${score} heart${score===1?'':'s'}.`;document.getElementById('gameover').style.display='block';}}else if(o.y>H+30)objects.splice(i,1)}
+ requestAnimationFrame(loop);
+}
+// draw idle scene
+function idle(){resize();ctx.clearRect(0,0,W,H);let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#24143c');g.addColorStop(1,'#70405a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fbe3d8';ctx.beginPath();ctx.arc(W*.78,H*.16,31,0,7);ctx.fill();basket.y=H-(H<600?78:100);ctx.fillStyle='#f0b078';ctx.beginPath();ctx.roundRect(basket.x,basket.y,basket.w,42,12);ctx.fill();}idle();
+})();
+</script>
+</body>
+</html>
